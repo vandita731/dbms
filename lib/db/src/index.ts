@@ -4,13 +4,20 @@ import * as schema from "./schema";
 
 const { Pool } = pg;
 
+console.log("DATABASE_URL =", process.env.DATABASE_URL);
+
 if (!process.env.DATABASE_URL) {
-  throw new Error(
-    "DATABASE_URL must be set. Did you forget to provision a database?",
-  );
+  throw new Error("DATABASE_URL must be set.");
 }
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+export const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+});
+
+pool.query("SELECT NOW()")
+  .then(() => console.log("DATABASE CONNECTED"))
+  .catch((e) => console.error("DATABASE ERROR:", e));
+
 export const db = drizzle(pool, { schema });
 
 export * from "./schema";

@@ -59,16 +59,23 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
-    port,
-    strictPort: true,
-    host: "0.0.0.0",
-    allowedHosts: true,
-    // Disable stdin handling so Vite stays alive in non-TTY workflow environments
-    stdin: false,
-    fs: {
-      strict: true,
+  port,
+  strictPort: true,
+  host: "0.0.0.0",
+  allowedHosts: true,
+
+  proxy: {
+    "/api": {
+      target: "http://localhost:3000",
+      changeOrigin: true,
     },
   },
+
+  stdin: false,
+  fs: {
+    strict: true,
+  },
+},
   preview: {
     port,
     host: "0.0.0.0",

@@ -44,13 +44,18 @@ router.get("/products", async (req, res): Promise<void> => {
   if (search) conditions.push(ilike(productsTable.productName, `%${search}%`));
   if (lowStock) conditions.push(sql`${productsTable.stockQuantity} <= ${LOW_STOCK_THRESHOLD}`);
 
-  const products = await db
-    .select()
-    .from(productsTable)
-    .where(conditions.length ? and(...conditions) : undefined)
-    .orderBy(productsTable.productName);
+  try {
+    const products = await db
+      .select()
+      .from(productsTable)
+      .where(conditions.length ? and(...conditions) : undefined)
+      .orderBy(productsTable.productName);
 
-  res.json(products.map(withLowStock));
+    res.json(products.map(withLowStock));
+  } catch (err) {
+    console.error("DATABASE ERROR:", err);
+    res.status(500).json({ error: String(err) });
+  }
 });
 
 // POST /products — create a new product
